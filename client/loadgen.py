@@ -357,7 +357,9 @@ async def main() -> None:
     stamp = time.strftime("%Y%m%d-%H%M%S")
     base = RESULTS_DIR / f"{args.tag}-{args.mode}-{stamp}"
     with open(f"{base}-summary.json", "w") as f:
-        json.dump({"config": vars(args), "rows": rows}, f, indent=2)
+        # never record the API key — these files get committed and shared
+        cfg = {k: v for k, v in vars(args).items() if k != "api_key"}
+        json.dump({"config": cfg, "rows": rows}, f, indent=2)
     with open(f"{base}-summary.csv", "w") as f:
         cols = list(rows[0].keys())
         f.write(",".join(cols) + "\n")
