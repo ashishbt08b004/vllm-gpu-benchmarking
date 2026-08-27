@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 2s          # fast enough to see a burst of traffic appear
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: vllm
+    metrics_path: /metrics
+    static_configs:
+      # Docker Desktop (Mac/Windows): reaches the vLLM SSH tunnel on your host.
+      # On Linux, or when running this ON the Lambda box, use localhost:8000
+      # and add `network_mode: host` to the prometheus service.
+      - targets: ["host.docker.internal:8000"]

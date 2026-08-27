@@ -1,0 +1,22 @@
+# Local Prometheus + Grafana pointed at the vLLM server through your SSH tunnel.
+#   cd monitoring && docker compose up -d
+#   Grafana  http://localhost:3000   (admin / admin)  -> dashboard "vLLM Serving"
+#   Prom     http://localhost:9090
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    ports: ["9090:9090"]
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./grafana:/etc/grafana/provisioning
+    depends_on: [prometheus]
